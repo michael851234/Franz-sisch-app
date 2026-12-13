@@ -46,7 +46,7 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:20px}
 </main>
 <script>
 const tasks = [
- {title:"1. Au club",subtitle:"Lückentext · Wortkasten",type:"quiz",qs:[
+ {title:"1. Au club",subtitle:"Lückentext · Wortkasten (2 Wörter sind zu viel)",type:"quiz",bank:["copains","copine","affiche","tables","ensemble","génial","prof","mercredi","scène","nul","cherche","match"],qs:[
   ["Nathan et Chloé sont des (1) ___.",["copains","copines"]],
   ["Ils sont dans la (2) ___ du collège.",["cour"]],
   ["Là, il y a des (3) ___ de ping-pong.",["tables"]],
@@ -65,24 +65,24 @@ const tasks = [
   ["Du sagst, dass du Basketball nicht magst (hasst).",["je déteste le basketball","je deteste le basketball","je déteste le basket-ball","je deteste le basket ball"]],
   ["Du sagst, dass Musik toll ist, Rap aber blöd.",["la musique est super mais le rap est nul","la musique est super, mais le rap est nul"]]
  ]},
- {title:"3. Les articles",subtitle:"Setze den richtigen Artikel ein",type:"quiz",qs:[
+ {title:"3. Les articles",subtitle:"Artikel-Auswahl: le · la · l’ · les · un · une · des",type:"quiz",bank:["le","la","l’","les","un","une","des"],qs:[
   ["Florence adore ___ natation.",["la"]],["Au collège, il y a ___ piscine.",["une"]],
   ["Tu aimes ___ escalade ?",["l'","l"]],["Nous préparons ___ affiche pour le club.",["une"]],
   ["Till déteste ___ sport.",["le"]],["Les élèves jouent ___ scènes de théâtre.",["des"]],
   ["Maxime et Till sont dans ___ cour.",["la"]],["J'aime ___ perroquets.",["les"]]
  ]},
- {title:"4. Les verbes",subtitle:"Konjugiere das Verb im Präsens",type:"quiz",qs:[
-  ["Florence et moi, nous ___ dans le club théâtre. (être)",["sommes"]],
-  ["Tu ___ avec nous ? J'adore la musique ! (chanter)",["chantes"]],
-  ["M. Girandot ___ le prof de théâtre. (être)",["est"]],
-  ["Les élèves ___ une pièce. (préparer)",["préparent","preparent"]],
-  ["Vous ___ ensemble ? (être)",["êtes","etes"]],
-  ["Je ___ le club cool. (trouver)",["trouve"]],
-  ["Till et Maxime, vous ___ où ? (être)",["êtes","etes"]],
-  ["Les copines ___ dans la cour. (être)",["sont"]],
-  ["On ___ encore des élèves. (chercher)",["cherche"]],
-  ["Salut ! J'___ au collège. (arriver)",["arrive"]],
-  ["Tu ___ génial ! (être)",["es"]]
+ {title:"4. Les verbes",subtitle:"Wähle das passende Verb aus dem Kasten und konjugiere es",type:"verbs",bank:["être","chanter","préparer","travailler","trouver","chercher","arriver","aimer"],qs:[
+  ["Florence et moi, nous ___ dans le club théâtre. ",["sommes"]],
+  ["Tu ___ avec nous ? J'adore la musique ! ",["chantes"]],
+  ["M. Girandot ___ le prof de théâtre. ",["est"]],
+  ["Les élèves ___ une pièce. ",["préparent","preparent"]],
+  ["Vous ___ ensemble ? ",["êtes","etes"]],
+  ["Je ___ le club cool. ",["trouve"]],
+  ["Till et Maxime, vous ___ où ? ",["êtes","etes"]],
+  ["Les copines ___ dans la cour. ",["sont"]],
+  ["On ___ encore des élèves. ",["cherche"]],
+  ["Salut ! J'___ au collège. ",["arrive"]],
+  ["Tu ___ génial ! ",["es"]]
  ]},
  {title:"5. Mon copain / Ma copine",subtitle:"Schreibe eine E-Mail · 40–60 Wörter",type:"email"}
 ];
@@ -101,10 +101,13 @@ function render(){
  if(t.type==="email"){renderEmail(stage);return}
  const [q,answers]=t.qs[qi];
  stage.innerHTML=`<div class="row"><span class="eyebrow">${t.subtitle}</span><span class="tag">Frage ${qi+1} / ${t.qs.length}</span></div>
- <h2>${t.title}</h2><h3>${q}</h3>
- <input id="answer" autocomplete="off" placeholder="Antwort auf Französisch eingeben" ${checked?'disabled':''}>
+ <h2>${t.title}</h2>
+ ${t.bank?`<div class="feedback"><b>Wortkasten / Auswahl:</b><p>${t.bank.map(x=>`<span class="tag" style="display:inline-block;margin:3px">${x}</span>`).join(" ")}</p>${task===0?'<span class="muted">Achtung: Zwei Wörter bleiben übrig.</span>':''}</div>`:''}
+ ${t.type==="verbs"?`<label for="verbchoice"><b>Wähle zuerst das passende Verb:</b></label><select id="verbchoice" style="width:100%;padding:12px;border:1px solid #cbd5e1;border-radius:12px;margin:8px 0;background:white" ${checked?'disabled':''}><option value="">Verb auswählen …</option>${t.bank.map(v=>`<option value="${v}">${v}</option>`).join("")}</select>`:''}
+ <h3>${q}</h3>
+ <input id="answer" autocomplete="off" placeholder="${t.type==="verbs"?"Konjugierte Form eingeben":"Antwort auf Französisch eingeben"}" ${checked?'disabled':''}>
  <div id="feedback"></div><button class="primary" id="action">${checked?'Weiter':'Antwort prüfen'}</button>
- <p class="muted">Tipp: Achte auf Akzente und die richtige Verbform.</p>`;
+ <p class="muted">Tipp: Achte auf Akzente und die richtige Form.</p>`;
  const input=$("answer");
  input.addEventListener("keydown",e=>{if(e.key==="Enter"&&!checked)check()});
  $("action").onclick=()=>checked?next():check();
@@ -112,10 +115,11 @@ function render(){
 function check(){
  const t=tasks[task], [q,answers]=t.qs[qi], value=$("answer").value;
  if(!value.trim())return;
- const ok=answers.some(a=>norm(a)===norm(value));
+ const verbOK=t.type!=="verbs" || ($("verbchoice") && $("verbchoice").value===t.qs[qi][2]);
+ const ok=answers.some(a=>norm(a)===norm(value)) && verbOK;
  checked=true;done++;if(ok)score++;
  $("score").textContent=score;$("done").textContent=done;
- $("feedback").innerHTML=`<div class="feedback ${ok?'':'bad'}">${ok?'✓ Richtig! Gut gemacht.':`✗ Noch nicht richtig. Richtige Antwort: <b>${answers[0]}</b>`}</div>`;
+ $("feedback").innerHTML=`<div class="feedback ${ok?'':'bad'}">${ok?'✓ Richtig! Gut gemacht.':`✗ Noch nicht richtig. ${t.type==="verbs"?`Passendes Verb: <b>${t.qs[qi][2]}</b><br>`:""}Richtige Antwort: <b>${answers[0]}</b>`}</div>`;
  $("answer").disabled=true;$("action").textContent=qi===t.qs.length-1?(task===3?'Zur E-Mail':'Nächste Aufgabe'):'Nächste Frage';
  $("action").onclick=next;$("bar").style.width=(done/tasks.slice(0,4).reduce((n,x)=>n+x.qs.length,0)*100)+"%";
 }
