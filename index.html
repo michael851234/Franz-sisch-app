@@ -87,6 +87,7 @@ const tasks = [
  {title:"5. Mon copain / Ma copine",subtitle:"Schreibe eine E-Mail · 40–60 Wörter",type:"email"}
 ];
 let task=0, qi=0, score=0, done=0, checked=false, emailSubmitted=false;
+const verbUses={};
 const $=id=>document.getElementById(id);
 function norm(s){return s.toLocaleLowerCase("fr").normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").replace(/[.!?,;:'’]/g,"").trim().replace(/\\s+/g," ")}
 function renderNav(){
@@ -142,14 +143,26 @@ function renderEmail(stage){
  $("submitEmail").onclick=()=>{
  const n=ta.value.trim()?ta.value.trim().split(/\s+/).length:0;
  if(n===0){$("emailfeedback").innerHTML='<div class="feedback bad">Bitte schreibe zuerst deine E-Mail.</div>';return}
- $("emailfeedback").innerHTML=`<div class="feedback">E-Mail abgegeben. ${n} Wörter. Prüfe selbst, ob alle fünf Kriterien enthalten sind.</div>`;
- $("submitEmail").textContent="Abgeschlossen";$("submitEmail").disabled=true;
+ const text=ta.value, low=text.toLocaleLowerCase("fr");
+ const checks=[
+ ["40–60 Wörter",n>=40&&n<=60],
+ ["Anrede (Salut Lucien)",/salut\\s+lucien/i.test(text)],
+ ["Name / Vorstellung (s'appelle)",/s'appelle|s’appelle/.test(low)],
+ ["Alter (a ... ans)",/\\ba\\s+\\w+\\s+ans\\b/.test(low)],
+ ["Wohnort (habite)",/habite/.test(low)],
+ ["Vorlieben und Abneigungen",/aime/.test(low)&&/adore/.test(low)&&/d[eé]teste/.test(low)],
+ ["Gemeinsame Aktivität (nous + Verb)",/nous\\s+\\w+(ons|issons)\\b/.test(low)],
+ ["Grußformel",/à bientôt|a bientot|amitiés|salut/i.test(text)]
+ ];
+ const rows=checks.map(([label,ok])=>`<div>${ok?'✓':'○'} ${label}</div>`).join("");
+ $("emailfeedback").innerHTML=`<div class="feedback"><b>Automatische Textprüfung</b><p>${n} Wörter</p>${rows}<p class="muted">Dies ist eine Kriterien- und Wortschatzprüfung, keine vollständige automatische Grammatik- oder Rechtschreibkorrektur.</p></div>`;
+ $("submitEmail").textContent="Prüfung abgeschlossen";$("submitEmail").disabled=true;
  const b=document.createElement("button");b.className="primary";b.textContent="Gesamtergebnis anzeigen";b.onclick=showResult;stage.appendChild(b);
  };
 }
 function showResult(){
  $("stage").innerHTML=`<div class="eyebrow">Fertig!</div><h2>Bravo! 🇫🇷</h2><h3>${score} von ${done} automatisch bewerteten Antworten richtig</h3><p>Deine E-Mail-Aufgabe wurde abgegeben. Lass sie von einer Lehrkraft oder einem Erwachsenen auf Inhalt, Grammatik und Rechtschreibung prüfen.</p><button class="primary" id="again">Noch einmal üben</button>`;
- $("again").onclick=()=>{task=0;qi=0;score=0;done=0;checked=false;render()};
+ $("again").onclick=()=>{task=0;qi=0;score=0;done=0;checked=false;Object.keys(verbUses).forEach(k=>delete verbUses[k]);render()};
  $("bar").style.width="100%";
 }
 render();
