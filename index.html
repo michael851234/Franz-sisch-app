@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#173b68">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Französisch">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>Französisch – Unité 2</title>
+<style>
+:root{--blue:#173b68;--blue2:#2f6fb5;--bg:#f3f6fb;--card:#fff;--ink:#17243a;--muted:#64748b;--green:#16834b;--red:#b42318}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+header{background:var(--blue);color:white;padding:22px 18px 20px;border-radius:0 0 22px 22px}
+header h1{margin:0 0 5px;font-size:26px}header p{margin:0;color:#dce9f8}
+main{max-width:680px;margin:auto;padding:16px 14px 36px}.stats{display:flex;gap:10px;margin:14px 0}
+.stat{background:white;border-radius:14px;padding:12px;flex:1;box-shadow:0 2px 8px #18395b0c}.stat b{display:block;font-size:22px;color:var(--blue)}
+.progress{height:8px;background:#dce5ef;border-radius:9px;overflow:hidden;margin:12px 0 18px}.progress span{display:block;height:100%;background:#4baf7b;width:0}
+.card{background:var(--card);border-radius:18px;padding:18px;margin:12px 0;box-shadow:0 3px 14px #18395b0d}
+.eyebrow{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--blue2);font-weight:700}
+h2{font-size:21px;margin:7px 0}h3{font-size:18px;margin:8px 0 14px}.muted{color:var(--muted);font-size:14px}
+input,textarea{width:100%;font:inherit;border:1px solid #cbd5e1;border-radius:12px;padding:13px;background:#fff;color:var(--ink);margin:8px 0}
+textarea{min-height:180px;resize:vertical;line-height:1.45}
+button{border:0;border-radius:12px;padding:13px 16px;font:inherit;font-weight:650;cursor:pointer}
+.primary{background:var(--blue2);color:white;width:100%;margin-top:8px}.secondary{background:#e8eef6;color:var(--blue)}button:disabled{opacity:.45}
+.feedback{border-radius:12px;padding:12px;margin-top:12px;background:#eef7f1}.feedback.bad{background:#fff0ef}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px}.tag{font-size:12px;background:#e8eef6;color:var(--blue);padding:6px 9px;border-radius:20px}
+.tasknav{display:grid;grid-template-columns:1fr 1fr;gap:8px}.tasknav button{text-align:left;background:#e8eef6;color:var(--blue);padding:12px}.tasknav button.active{background:var(--blue);color:#fff}
+.wordcount{font-size:13px;color:var(--muted);text-align:right}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:20px}
+</style>
+</head>
+<body>
+<header><h1>Bonjour! 🇫🇷</h1><p>Französisch-Trainer · Unité 2</p></header>
+<main>
+<div class="stats">
+ <div class="stat"><b id="score">0</b><span class="muted">Richtige Antworten</span></div>
+ <div class="stat"><b id="done">0</b><span class="muted">Beantwortet</span></div>
+</div>
+<div class="progress"><span id="bar"></span></div>
+<div class="tasknav" id="tasknav"></div>
+<section class="card" id="stage"></section>
+<footer>Dein Lerntraining · Die Antworten werden nur auf diesem Gerät verarbeitet.</footer>
+</main>
+<script>
+const tasks = [
+ {title:"1. Au club",subtitle:"Lückentext · Wortkasten",type:"quiz",qs:[
+  ["Nathan et Chloé sont des (1) ___.",["copains","copines"]],
+  ["Ils sont dans la (2) ___ du collège.",["cour"]],
+  ["Là, il y a des (3) ___ de ping-pong.",["tables"]],
+  ["Le (4) ___, Nathan et Chloé jouent (5) ___ .",["mercredi"]],
+  ["(5) Nathan et Chloé jouent ___.",["ensemble"]],
+  ["Pour Nathan, le ping-pong, c'est (6) ___ !",["nul"]],
+  ["Mais pour Chloé, le foot, c'est (7) ___ !",["génial","genial"]],
+  ["Monsieur Petit, le (8) ___ de sport, arrive.",["prof"]],
+  ["Je (9) ___ encore des élèves.",["cherche"]],
+  ["Il cherche des élèves pour le (10) ___ de ping-pong.",["match"]]
+ ]},
+ {title:"2. Qu'est-ce qu'on dit ?",subtitle:"Übersetze ins Französische",type:"quiz",qs:[
+  ["Du fragst Florence, wie es ihr geht.",["ça va","ca va","comment ça va","comment ca va"]],
+  ["Du fragst sie, was sie mag.",["qu'est-ce que tu aimes","quest ce que tu aimes"]],
+  ["Du sagst, dass du Theater sehr magst.",["j'adore le théâtre","j'adore le theatre","jadore le theatre"]],
+  ["Du sagst, dass du Basketball nicht magst (hasst).",["je déteste le basketball","je deteste le basketball","je déteste le basket-ball","je deteste le basket ball"]],
+  ["Du sagst, dass Musik toll ist, Rap aber blöd.",["la musique est super mais le rap est nul","la musique est super, mais le rap est nul"]]
+ ]},
+ {title:"3. Les articles",subtitle:"Setze den richtigen Artikel ein",type:"quiz",qs:[
+  ["Florence adore ___ natation.",["la"]],["Au collège, il y a ___ piscine.",["une"]],
+  ["Tu aimes ___ escalade ?",["l'","l"]],["Nous préparons ___ affiche pour le club.",["une"]],
+  ["Till déteste ___ sport.",["le"]],["Les élèves jouent ___ scènes de théâtre.",["des"]],
+  ["Maxime et Till sont dans ___ cour.",["la"]],["J'aime ___ perroquets.",["les"]]
+ ]},
+ {title:"4. Les verbes",subtitle:"Konjugiere das Verb im Präsens",type:"quiz",qs:[
+  ["Florence et moi, nous ___ dans le club théâtre. (être)",["sommes"]],
+  ["Tu ___ avec nous ? J'adore la musique ! (chanter)",["chantes"]],
+  ["M. Girandot ___ le prof de théâtre. (être)",["est"]],
+  ["Les élèves ___ une pièce. (préparer)",["préparent","preparent"]],
+  ["Vous ___ ensemble ? (être)",["êtes","etes"]],
+  ["Je ___ le club cool. (trouver)",["trouve"]],
+  ["Till et Maxime, vous ___ où ? (être)",["êtes","etes"]],
+  ["Les copines ___ dans la cour. (être)",["sont"]],
+  ["On ___ encore des élèves. (chercher)",["cherche"]],
+  ["Salut ! J'___ au collège. (arriver)",["arrive"]],
+  ["Tu ___ génial ! (être)",["es"]]
+ ]},
+ {title:"5. Mon copain / Ma copine",subtitle:"Schreibe eine E-Mail · 40–60 Wörter",type:"email"}
+];
+let task=0, qi=0, score=0, done=0, checked=false, emailSubmitted=false;
+const $=id=>document.getElementById(id);
+function norm(s){return s.toLocaleLowerCase("fr").normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").replace(/[.!?,;:'’]/g,"").trim().replace(/\\s+/g," ")}
+function renderNav(){
+ $("tasknav").innerHTML=tasks.map((t,i)=>`<button class="${i===task?'active':''}" data-task="${i}">${t.title}</button>`).join("");
+ document.querySelectorAll("[data-task]").forEach(b=>b.onclick=()=>{task=+b.dataset.task;qi=0;checked=false;render()});
+}
+function render(){
+ renderNav(); $("score").textContent=score; $("done").textContent=done;
+ const total=tasks.slice(0,4).reduce((n,t)=>n+t.qs.length,0);
+ $("bar").style.width=(done/total*100)+"%";
+ const t=tasks[task], stage=$("stage");
+ if(t.type==="email"){renderEmail(stage);return}
+ const [q,answers]=t.qs[qi];
+ stage.innerHTML=`<div class="row"><span class="eyebrow">${t.subtitle}</span><span class="tag">Frage ${qi+1} / ${t.qs.length}</span></div>
+ <h2>${t.title}</h2><h3>${q}</h3>
+ <input id="answer" autocomplete="off" placeholder="Antwort auf Französisch eingeben" ${checked?'disabled':''}>
+ <div id="feedback"></div><button class="primary" id="action">${checked?'Weiter':'Antwort prüfen'}</button>
+ <p class="muted">Tipp: Achte auf Akzente und die richtige Verbform.</p>`;
+ const input=$("answer");
+ input.addEventListener("keydown",e=>{if(e.key==="Enter"&&!checked)check()});
+ $("action").onclick=()=>checked?next():check();
+}
+function check(){
+ const t=tasks[task], [q,answers]=t.qs[qi], value=$("answer").value;
+ if(!value.trim())return;
+ const ok=answers.some(a=>norm(a)===norm(value));
+ checked=true;done++;if(ok)score++;
+ $("score").textContent=score;$("done").textContent=done;
+ $("feedback").innerHTML=`<div class="feedback ${ok?'':'bad'}">${ok?'✓ Richtig! Gut gemacht.':`✗ Noch nicht richtig. Richtige Antwort: <b>${answers[0]}</b>`}</div>`;
+ $("answer").disabled=true;$("action").textContent=qi===t.qs.length-1?(task===3?'Zur E-Mail':'Nächste Aufgabe'):'Nächste Frage';
+ $("action").onclick=next;$("bar").style.width=(done/tasks.slice(0,4).reduce((n,x)=>n+x.qs.length,0)*100)+"%";
+}
+function next(){
+ checked=false;
+ if(qi<tasks[task].qs.length-1)qi++;
+ else{task=Math.min(task+1,4);qi=0}
+ render();
+}
+function renderEmail(stage){
+ stage.innerHTML=`<span class="eyebrow">${tasks[4].subtitle}</span><h2>${tasks[4].title}</h2>
+ <p>Lucien fragt: « Tu as un copain ou une copine au collège ? »</p>
+ <p><b>Schreibe 40–60 Wörter</b> und stelle deinen Freund oder deine Freundin vor.</p>
+ <ul><li>Name, Alter und Wohnort</li><li>Was mag, liebt und hasst die Person?</li><li>Was macht ihr zusammen? (nous ...)</li><li>Anrede und Grußformel</li></ul>
+ <textarea id="email" placeholder="Salut Lucien,&#10;&#10;Mon copain s'appelle ..."></textarea>
+ <div class="wordcount" id="count">0 Wörter</div><div id="emailfeedback"></div>
+ <button class="primary" id="submitEmail">E-Mail abgeben</button>`;
+ const ta=$("email"),count= $("count");
+ ta.addEventListener("input",()=>{const n=ta.value.trim()?ta.value.trim().split(/\s+/).length:0;count.textContent=n+" Wörter"});
+ $("submitEmail").onclick=()=>{
+ const n=ta.value.trim()?ta.value.trim().split(/\s+/).length:0;
+ if(n===0){$("emailfeedback").innerHTML='<div class="feedback bad">Bitte schreibe zuerst deine E-Mail.</div>';return}
+ $("emailfeedback").innerHTML=`<div class="feedback">E-Mail abgegeben. ${n} Wörter. Prüfe selbst, ob alle fünf Kriterien enthalten sind.</div>`;
+ $("submitEmail").textContent="Abgeschlossen";$("submitEmail").disabled=true;
+ const b=document.createElement("button");b.className="primary";b.textContent="Gesamtergebnis anzeigen";b.onclick=showResult;stage.appendChild(b);
+ };
+}
+function showResult(){
+ $("stage").innerHTML=`<div class="eyebrow">Fertig!</div><h2>Bravo! 🇫🇷</h2><h3>${score} von ${done} automatisch bewerteten Antworten richtig</h3><p>Deine E-Mail-Aufgabe wurde abgegeben. Lass sie von einer Lehrkraft oder einem Erwachsenen auf Inhalt, Grammatik und Rechtschreibung prüfen.</p><button class="primary" id="again">Noch einmal üben</button>`;
+ $("again").onclick=()=>{task=0;qi=0;score=0;done=0;checked=false;render()};
+ $("bar").style.width="100%";
+}
+render();
+if("serviceWorker" in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
+</script>
+</body></html>
